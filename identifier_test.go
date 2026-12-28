@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"https://github.com/mail2nnv/initialisms"
+	"github.com/mail2nnv/initialisms"
 )
 
 func TestFind(t *testing.T) {
