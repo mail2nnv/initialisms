@@ -22,6 +22,7 @@ func TestAll(t *testing.T) {
 			cnt := 0
 			for range initialisms.All() {
 				cnt++
+				break
 			}
 			if cnt == 0 {
 				t.Error("All() should not be empty")
