@@ -8,7 +8,7 @@ package initialisms_test
 import (
 	"testing"
 
-	"github.com/voedger/voedger/pkg/goutils/strconvu/initialisms"
+	"github.com/mail2nnv/initialisms"
 )
 
 func TestAll(t *testing.T) {
