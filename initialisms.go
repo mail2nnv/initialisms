@@ -27,6 +27,6 @@ var initialisms = []string{
 	"UDP", "UI", "GID", "UID", "UUID", "URI",
 	"URL", "UTF8", "VM", "XML", "XMPP", "XSRF",
 	"XSS", "SIP", "RTP", "AMQP", "DB", "TS",
-	// voedger special
+	// my special
 	"WS",
 }
