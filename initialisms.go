@@ -6,8 +6,14 @@
 package initialisms
 
 // Returns known initialisms.
-func All() []string {
-	return initialisms
+func All() func(func(string) bool) {
+	return func(yield func(string) bool) {
+		for _, s := range initialisms {
+			if !yield(s) {
+				break
+			}
+		}
+	}
 }
 
 // Copied from resource:

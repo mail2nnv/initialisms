@@ -19,8 +19,11 @@ func TestAll(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := initialisms.All()
-			if len(got) == 0 {
+			cnt := 0
+			for range initialisms.All() {
+				cnt++
+			}
+			if cnt == 0 {
 				t.Error("All() should not be empty")
 				t.Fail()
 			}
