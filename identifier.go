@@ -7,7 +7,7 @@ package initialisms
 
 // Finds a wrong initialism at the identifier.
 //
-// 	"MyJsonUnmarshaler" -> (true "Json", "JSON")
+// 	"MyJsonUnmarshaler" -> (true, "Json", "JSON")
 func Find(ident string) (found bool, wrong string, correct string) {
 	if len(ident) == 0 {
 		return false, "", ""
@@ -39,7 +39,7 @@ func Search(ident string) []string {
 
 // Replace all wrong initialisms at the identifier and returns the result.
 //
-// 	"SqlFromXml" -> "SQLFromXML"]
+// 	"SqlFromXml" -> "SQLFromXML"
 func Fix(ident string) string {
 	s := ident
 	for _, r := range regulars {
@@ -50,9 +50,9 @@ func Fix(ident string) string {
 
 // Returns is the specified identifier starts from an initialism.
 //
-//	"aclRule" -> true, "ACL"
-//	"HttpRequest" -> true, "HTTP"
-//	"SQLQuery" -> true, "SQL"
+//	"aclRule" -> (true, "ACL")
+//	"HttpRequest" -> (true, "HTTP")
+//	"SQLQuery" -> (true, "SQL")
 func Prefixed(ident string) (bool, string) {
 	if len(ident) == 0 {
 		return false, ""
