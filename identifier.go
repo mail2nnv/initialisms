@@ -8,13 +8,18 @@ package initialisms
 // Finds a wrong initialism at the identifier.
 //
 // 	"MyJsonUnmarshaler" -> (true, "Json", "JSON")
-func Find(ident string) (found bool, wrong string, correct string) {
+func (ini ini) Find(ident string) (found bool, wrong, correct string) {
 	if len(ident) == 0 {
 		return false, "", ""
 	}
-	for i, r := range regulars {
+	if anc := ini.anc; anc != nil {
+		if f, w, c := anc.Find(ident); f {
+			return f, w, c
+		}
+	}
+	for i, r := range ini.r {
 		if r.find.MatchString(ident) {
-			return true, r.camel, initialisms[i]
+			return true, r.camel, ini.s[i]
 		}
 	}
 	return false, "", ""
@@ -24,12 +29,15 @@ func Find(ident string) (found bool, wrong string, correct string) {
 // founded wrong-correct pairs.
 //
 // 	"SqlFromXml" -> ["Sql", "SQL", "Xml", "XML"]
-func Search(ident string) []string {
+func (ini ini) Search(ident string) []string {
 	if len(ident) == 0 {
 		return nil
 	}
 	var res []string
-	for i, r := range regulars {
+	if anc := ini.anc; anc != nil {
+		res = append(res, anc.Search(ident)...)
+	}
+	for i, r := range ini.r {
 		if r.find.MatchString(ident) {
 			res = append(res, r.camel, initialisms[i])
 		}
@@ -40,9 +48,12 @@ func Search(ident string) []string {
 // Replace all wrong initialisms at the identifier and returns the result.
 //
 // 	"SqlFromXml" -> "SQLFromXML"
-func Fix(ident string) string {
+func (ini ini) Fix(ident string) string {
 	s := ident
-	for _, r := range regulars {
+	if anc := ini.anc; anc != nil {
+		s = anc.Fix(s)
+	}
+	for _, r := range ini.r {
 		s = r.find.ReplaceAllString(s, r.fixU)
 	}
 	return s
@@ -53,11 +64,16 @@ func Fix(ident string) string {
 //	"aclRule" -> (true, "ACL")
 //	"HttpRequest" -> (true, "HTTP")
 //	"SQLQuery" -> (true, "SQL")
-func Prefixed(ident string) (bool, string) {
+func (ini ini) Prefixed(ident string) (bool, string) {
 	if len(ident) == 0 {
 		return false, ""
 	}
-	for i, r := range regulars {
+	if anc := ini.anc; anc != nil {
+		if p, s := anc.Prefixed(ident); p {
+			return p, s
+		}
+	}
+	for i, r := range ini.r {
 		if r.pref.MatchString(ident) {
 			return true, initialisms[i]
 		}
@@ -70,11 +86,16 @@ func Prefixed(ident string) (bool, string) {
 //
 //	"eofCheck" -> "EOFCheck"
 //	"AclRule" -> "ACLRule"
-func PrefixToUpper(ident string) string {
+func (ini ini) PrefixToUpper(ident string) string {
 	if len(ident) == 0 {
 		return ""
 	}
-	for _, r := range regulars {
+	if anc := ini.anc; anc != nil {
+		if s := anc.PrefixToUpper(ident); s != ident {
+			return s
+		}
+	}
+	for _, r := range ini.r {
 		if r.pref.MatchString(ident) {
 			return r.pref.ReplaceAllString(ident, r.fixU)
 		}
@@ -87,11 +108,16 @@ func PrefixToUpper(ident string) string {
 //
 //	"ACLRule" -> "aclRule"
 //	"DbConnect" -> "dbConnect"
-func PrefixToLower(ident string) string {
+func (ini ini) PrefixToLower(ident string) string {
 	if len(ident) == 0 {
 		return ""
 	}
-	for _, r := range regulars {
+	if anc := ini.anc; anc != nil {
+		if s := anc.PrefixToLower(ident); s != ident {
+			return s
+		}
+	}
+	for _, r := range ini.r {
 		if r.pref.MatchString(ident) {
 			return r.pref.ReplaceAllString(ident, r.fixL)
 		}
