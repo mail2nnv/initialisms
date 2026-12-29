@@ -93,3 +93,30 @@ func ExampleFix() {
 	// IdealApicalSiphon
 }
 ```
+
+## Extent Default initialisms
+
+```go
+package initialisms_test
+
+import (
+	"fmt"
+
+	"github.com/mail2nnv/initialisms"
+)
+
+func ExampleOwn() {
+
+func ExampleExtentDef() {
+
+	ini := initialisms.ExtentDef("SOAP")
+	fmt.Println(ini.Fix("AclRule"))
+	fmt.Println(ini.Fix("SoapServer"))
+
+	// Output:
+	//
+	// ACLRule
+	// SOAPServer
+}
+}
+```
