@@ -105,8 +105,6 @@ import (
 	"github.com/mail2nnv/initialisms"
 )
 
-func ExampleOwn() {
-
 func ExampleExtentDef() {
 
 	ini := initialisms.ExtentDef("SOAP")
@@ -117,6 +115,5 @@ func ExampleExtentDef() {
 	//
 	// ACLRule
 	// SOAPServer
-}
 }
 ```
