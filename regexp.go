@@ -19,10 +19,10 @@ type re struct {
 	fixL  string        // acl$2
 }
 
-var regulars = func() []re {
-	r := make([]re, len(initialisms))
-	for i := range initialisms {
-		ini := initialisms[i]
+func regulars(s []string) []re {
+	r := make([]re, len(s))
+	for i := range s {
+		ini := s[i]
 		lower := strings.ToLower(ini)
 		r[i].camel = ini[:1] + lower[1:]
 
@@ -35,4 +35,4 @@ var regulars = func() []re {
 	}
 
 	return r
-}()
+}

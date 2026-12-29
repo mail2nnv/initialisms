@@ -5,20 +5,79 @@
 
 package initialisms
 
+import "slices"
+
 // Returns known initialisms.
 func All() func(func(string) bool) {
-	return func(yield func(string) bool) {
-		for _, s := range initialisms {
-			if !yield(s) {
-				break
-			}
-		}
+	return Default.All()
+}
+
+// Finds a wrong initialism at the identifier.
+//
+// 	"MyJsonUnmarshaler" -> (true, "Json", "JSON")
+func Find(ident string) (found bool, wrong, correct string) {
+	return Default.Find(ident)
+}
+
+// Search all wrong initialisms at the identifier and returns a list of
+// founded wrong-correct pairs.
+//
+// 	"SqlFromXml" -> ["Sql", "SQL", "Xml", "XML"]
+func Search(ident string) []string {
+	return Default.Search(ident)
+}
+
+// Replace all wrong initialisms at the identifier and returns the result.
+//
+// 	"SqlFromXml" -> "SQLFromXML"
+func Fix(ident string) string {
+	return Default.Fix(ident)
+}
+
+// Returns is the specified identifier starts from an initialism.
+//
+//	"aclRule" -> (true, "ACL")
+//	"HttpRequest" -> (true, "HTTP")
+//	"SQLQuery" -> (true, "SQL")
+func Prefixed(ident string) (bool, string) {
+	return Default.Prefixed(ident)
+}
+
+// If the specified identifier starts from an initialism on lower or camel case,
+// then replaces it to upper case and returns the result.
+//
+//	"eofCheck" -> "EOFCheck"
+//	"AclRule" -> "ACLRule"
+func PrefixToUpper(ident string) string {
+	return Default.PrefixToUpper(ident)
+}
+
+// If the specified identifier starts from an initialism on upper or camel case,
+// then replaces it to lower case and returns the result.
+//
+//	"ACLRule" -> "aclRule"
+//	"DbConnect" -> "dbConnect"
+func PrefixToLower(ident string) string {
+	return Default.PrefixToLower(ident)
+}
+
+// Returns new [Initialisms] that extents the specified with the specified words.
+func Extent(anc Initialisms, words ...string) Initialisms {
+	return Initialisms{
+		anc: &anc,
+		s:   slices.Clone(words),
+		r:   regulars(words),
 	}
 }
 
-// Copied from resource:
+// Returns new [Initialisms] that extents [Default] with the specified words.
+func ExtentDef(words ...string) Initialisms {
+	return Extent(Default, words...)
+}
+
+// Copied from [Staticcheck] resources.
 //
-// https://github.com/dominikh/go-tools/blob/master/config/config.go
+// [Staticcheck]: https://staticcheck.dev/docs/configuration/options/#initialisms
 var initialisms = []string{
 	"ACL", "API", "ASCII", "CPU", "CSS", "DNS",
 	"EOF", "GUID", "HTML", "HTTP", "HTTPS", "ID",
@@ -27,6 +86,20 @@ var initialisms = []string{
 	"UDP", "UI", "GID", "UID", "UUID", "URI",
 	"URL", "UTF8", "VM", "XML", "XMPP", "XSRF",
 	"XSS", "SIP", "RTP", "AMQP", "DB", "TS",
-	// my special
-	"WS",
+}
+
+type Initialisms struct {
+	anc *Initialisms
+	s   []string
+	r   []re
+}
+
+// Default [Initialisms].
+//
+// List of well known initialisms provided from [Staticcheck].
+//
+// [Staticcheck]: https://staticcheck.dev/docs/configuration/options/#initialisms
+var Default = Initialisms{
+	s: initialisms,
+	r: regulars(initialisms),
 }
