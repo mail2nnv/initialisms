@@ -12,6 +12,27 @@ import (
 	"github.com/mail2nnv/initialisms"
 )
 
+func TestAll(t *testing.T) {
+	tests := []struct {
+		name string // description of this test case
+	}{
+		{"common"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cnt := 0
+			for range initialisms.All() {
+				cnt++
+				break
+			}
+			if cnt == 0 {
+				t.Error("All() should not be empty")
+				t.Fail()
+			}
+		})
+	}
+}
+
 func TestFind(t *testing.T) {
 	cases := []struct {
 		s              string
@@ -21,12 +42,12 @@ func TestFind(t *testing.T) {
 		{"", false, "", ""},
 		// should find at start
 		{"AclRule", true, "Acl", "ACL"},
-		{"Ws1", true, "Ws", "WS"},
+		{"Ip1", true, "Ip", "IP"},
 		{"Http_Req", true, "Http", "HTTP"},
 		{"Xml", true, "Xml", "XML"},
 		// should find at middle
 		{"InvalidHttpRequest", true, "Http", "HTTP"},
-		{"Ideal_Sql_Ws", true, "Sql", "SQL"},
+		{"Ideal_Sql_Ts", true, "Sql", "SQL"},
 		// should find at end
 		{"MySql", true, "Sql", "SQL"},
 
@@ -58,7 +79,7 @@ func TestSearch(t *testing.T) {
 		{"", nil},
 		// should find at start
 		{"AclRule", []string{"Acl", "ACL"}},
-		{"Ws1", []string{"Ws", "WS"}},
+		{"Ts1", []string{"Ts", "TS"}},
 		{"Http_Req", []string{"Http", "HTTP"}},
 		{"Xml", []string{"Xml", "XML"}},
 		// should find at middle
@@ -66,8 +87,8 @@ func TestSearch(t *testing.T) {
 		// should find at end
 		{"MySql", []string{"Sql", "SQL"}},
 		// should find if multiply
-		{"XmlWs", []string{"Xml", "XML", "Ws", "WS"}},
-		{"Ideal_Sql_Ws", []string{"Sql", "SQL", "Ws", "WS"}},
+		{"XmlGuid", []string{"Guid", "GUID", "Xml", "XML"}},
+		{"Ideal_Sql_Guid", []string{"Guid", "GUID", "Sql", "SQL"}},
 
 		// should not found if ok
 		{"ValidID", nil},
@@ -97,13 +118,13 @@ func TestFix(t *testing.T) {
 		{"", ""},
 		// should replace camel case to initialism at start
 		{"AclRule", "ACLRule"},
-		{"Ws1", "WS1"},
+		{"GUID1", "GUID1"},
 		// should replace camel case to initialism at middle
 		{"InvalidHttpRequest", "InvalidHTTPRequest"},
 		// should replace camel case to initialism at end
 		{"MySql", "MySQL"},
 		// should multiply replaces
-		{"WsId", "WSID"},
+		{"TsId", "TSID"},
 
 		// should no changes if ok
 		{"ValidID", "ValidID"},
@@ -114,7 +135,7 @@ func TestFix(t *testing.T) {
 		{"IdealApicalSiphon", "IdealApicalSiphon"},
 
 		// Partially
-		{"Ideal_Ws_Id", "Ideal_WS_ID"},
+		{"Ideal_Ts_Id", "Ideal_TS_ID"},
 	}
 
 	for _, tt := range cases {

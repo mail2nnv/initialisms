@@ -5,10 +5,28 @@
 
 package initialisms
 
+// Returns known initialisms.
+func (ini Initialisms) All() func(func(string) bool) {
+	return func(yield func(string) bool) {
+		if anc := ini.anc; anc != nil {
+			for s := range anc.All() {
+				if !yield(s) {
+					return
+				}
+			}
+		}
+		for _, s := range ini.s {
+			if !yield(s) {
+				return
+			}
+		}
+	}
+}
+
 // Finds a wrong initialism at the identifier.
 //
 // 	"MyJsonUnmarshaler" -> (true, "Json", "JSON")
-func (ini ini) Find(ident string) (found bool, wrong, correct string) {
+func (ini Initialisms) Find(ident string) (found bool, wrong, correct string) {
 	if len(ident) == 0 {
 		return false, "", ""
 	}
@@ -29,7 +47,7 @@ func (ini ini) Find(ident string) (found bool, wrong, correct string) {
 // founded wrong-correct pairs.
 //
 // 	"SqlFromXml" -> ["Sql", "SQL", "Xml", "XML"]
-func (ini ini) Search(ident string) []string {
+func (ini Initialisms) Search(ident string) []string {
 	if len(ident) == 0 {
 		return nil
 	}
@@ -39,7 +57,7 @@ func (ini ini) Search(ident string) []string {
 	}
 	for i, r := range ini.r {
 		if r.find.MatchString(ident) {
-			res = append(res, r.camel, initialisms[i])
+			res = append(res, r.camel, ini.s[i])
 		}
 	}
 	return res
@@ -48,7 +66,7 @@ func (ini ini) Search(ident string) []string {
 // Replace all wrong initialisms at the identifier and returns the result.
 //
 // 	"SqlFromXml" -> "SQLFromXML"
-func (ini ini) Fix(ident string) string {
+func (ini Initialisms) Fix(ident string) string {
 	s := ident
 	if anc := ini.anc; anc != nil {
 		s = anc.Fix(s)
@@ -64,7 +82,7 @@ func (ini ini) Fix(ident string) string {
 //	"aclRule" -> (true, "ACL")
 //	"HttpRequest" -> (true, "HTTP")
 //	"SQLQuery" -> (true, "SQL")
-func (ini ini) Prefixed(ident string) (bool, string) {
+func (ini Initialisms) Prefixed(ident string) (bool, string) {
 	if len(ident) == 0 {
 		return false, ""
 	}
@@ -75,7 +93,7 @@ func (ini ini) Prefixed(ident string) (bool, string) {
 	}
 	for i, r := range ini.r {
 		if r.pref.MatchString(ident) {
-			return true, initialisms[i]
+			return true, ini.s[i]
 		}
 	}
 	return false, ""
@@ -86,7 +104,7 @@ func (ini ini) Prefixed(ident string) (bool, string) {
 //
 //	"eofCheck" -> "EOFCheck"
 //	"AclRule" -> "ACLRule"
-func (ini ini) PrefixToUpper(ident string) string {
+func (ini Initialisms) PrefixToUpper(ident string) string {
 	if len(ident) == 0 {
 		return ""
 	}
@@ -108,7 +126,7 @@ func (ini ini) PrefixToUpper(ident string) string {
 //
 //	"ACLRule" -> "aclRule"
 //	"DbConnect" -> "dbConnect"
-func (ini ini) PrefixToLower(ident string) string {
+func (ini Initialisms) PrefixToLower(ident string) string {
 	if len(ident) == 0 {
 		return ""
 	}
